@@ -33,6 +33,15 @@
         <!-- Cart page -->
         <div v-else>
             <h2>Shopping Cart</h2>
+
+            <p v-if="cart.length === 0">Your cart is empty.</p>
+
+            <div v-for="(item, index) in cart" :key="index">
+                <h3><i :class="item.icon"></i> {{ item.subject }}</h3>
+                <p>Location: {{ item.location }}</p>
+                <p>Price: £{{ item.price }}</p>
+                <button v-on:click="removeFromCart(index)">Remove</button>
+            </div>
         </div>
     </div>
 
@@ -55,7 +64,12 @@
                 },
                 toggleCart() {
                     this.showLessons = !this.showLessons
-                }
+                },
+            removeFromCart(index) {
+                let lesson = this.cart[index]
+                lesson.spaces++
+                this.cart.splice(index, 1)
+              }
             }
         })
         app.mount("#app")
