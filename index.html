@@ -10,14 +10,29 @@
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
-    <div id="app">
+        <div id="app">
         <h1 v-text="sitename"></h1>
 
-        <div v-for="lesson in lessons" :key="lesson.id">
-        <h2><i :class="lesson.icon"></i> {{ lesson.subject }}</h2>
-            <p>Location: {{ lesson.location }}</p>
-            <p>Price: £{{ lesson.price }}</p>
-            <p>Spaces: {{ lesson.spaces }}</p>
+        <button v-on:click="toggleCart" :disabled="cart.length === 0 && showLessons">
+            <i class="fa fa-shopping-cart"></i> Cart ({{ cart.length }})
+        </button>
+
+        <!-- Lessons page -->
+        <div v-if="showLessons">
+            <div v-for="lesson in lessons" :key="lesson.id">
+                <h2><i :class="lesson.icon"></i> {{ lesson.subject }}</h2>
+                <p>Location: {{ lesson.location }}</p>
+                <p>Price: £{{ lesson.price }}</p>
+                <p>Spaces: {{ lesson.spaces }}</p>
+                <button v-on:click="addToCart(lesson)" :disabled="lesson.spaces === 0">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+
+        <!-- Cart page -->
+        <div v-else>
+            <h2>Shopping Cart</h2>
         </div>
     </div>
 
@@ -26,11 +41,24 @@
             data() {
                 return {
                     sitename: "After School Classes",
-                    lessons: lessonsArray
-                };
+                    lessons: lessonsArray,
+                    cart: [],
+                    showLessons: true
+                }
+            },
+            methods: {
+                addToCart(lesson) {
+                    if (lesson.spaces > 0) {
+                        this.cart.push(lesson)
+                        lesson.spaces--
+                    }
+                },
+                toggleCart() {
+                    this.showLessons = !this.showLessons
+                }
             }
-        });
-        app.mount("#app");
+        })
+        app.mount("#app")
     </script>
 </body>
 </html>

@@ -9,4 +9,4 @@ let lessonsArray = [
   { id: 8,  subject: "Chess",    location: "Golders Green", price: 50,  spaces: 5, icon: "fa fa-puzzle-piece" },
   { id: 9,  subject: "Drama",    location: "Hendon",        price: 85,  spaces: 5, icon: "fa fa-film" },
   { id: 10, subject: "Swimming", location: "Colindale",     price: 110, spaces: 5, icon: "fa fa-tint" }
-];
+]
