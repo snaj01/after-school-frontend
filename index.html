@@ -19,7 +19,21 @@
 
         <!-- Lessons page -->
         <div v-if="showLessons">
-            <div v-for="lesson in lessons" :key="lesson.id">
+            <p>
+                Sort by:
+                <select v-model="sortAttribute">
+                    <option value="subject">Subject</option>
+                    <option value="location">Location</option>
+                    <option value="price">Price</option>
+                    <option value="spaces">Spaces</option>
+                </select>
+
+                <select v-model="sortOrder">
+                    <option value="asc">Ascending</option>
+                    <option value="desc">Descending</option>
+                </select>
+            </p>
+            <div v-for="lesson in sortedLessons" :key="lesson.id">
                 <h2><i :class="lesson.icon"></i> {{ lesson.subject }}</h2>
                 <p>Location: {{ lesson.location }}</p>
                 <p>Price: £{{ lesson.price }}</p>
@@ -72,7 +86,9 @@
                     showLessons: true,
                     name: "",
                     phone: "",
-                    orderMessage: ""
+                    orderMessage: "",
+                    sortAttributes: "subject",
+                    sortOrdder: "asc"
                 }
             },
             computed: {
@@ -84,7 +100,21 @@
                 },
                 canCheckout() {
                     return this.nameValid && this.phoneValid && this.cart.length > 0
-                }
+                },
+                sortedLessons() {
+                    let lessonsCopy = this.lessons.slice()
+                    let attr = this.sortAttribute
+
+                    lessonsCopy.sort((a, b) => {
+                        let result = 0
+                        if (a[attr] > b[attr]) result = 1
+                        if (a[attr] < b[attr]) result = -1
+                        if (this.sortOrder === "desc") result = result * -1
+                        return result
+                    })
+
+                    return lessonsCopy
+                } 
             },
             methods: {
                 addToCart(lesson) {
