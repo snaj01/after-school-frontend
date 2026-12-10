@@ -42,6 +42,23 @@
                 <p>Price: £{{ item.price }}</p>
                 <button v-on:click="removeFromCart(index)">Remove</button>
             </div>
+            
+            <h2>Checkout</h2>
+
+            <p>
+                Name:
+                <input v-model="name" placeholder="Letters only">
+                <span v-if="name && !nameValid">Name must be letters only</span>
+            </p>
+            <p>
+                Phone:
+                <input v-model="phone" placeholder="Numbers only">
+                <span v-if="phone && !phoneValid">Phone must be numbers only</span>
+            </p>
+
+            <button v-on:click="checkout" :disabled="!canCheckout">Checkout</button>
+
+            <p v-if="orderMessage">{{ orderMessage }}</p>
         </div>
     </div>
 
@@ -52,7 +69,21 @@
                     sitename: "After School Classes",
                     lessons: lessonsArray,
                     cart: [],
-                    showLessons: true
+                    showLessons: true,
+                    name: "",
+                    phone: "",
+                    orderMessage: ""
+                }
+            },
+            computed: {
+                nameValid() {
+                    return /^[A-Za-z ]+$/.test(this.name)
+                },
+                phoneValid() {
+                    return /^[0-9]+$/.test(this.phone)
+                },
+                canCheckout() {
+                    return this.nameValid && this.phoneValid && this.cart.length > 0
                 }
             },
             methods: {
@@ -65,11 +96,17 @@
                 toggleCart() {
                     this.showLessons = !this.showLessons
                 },
-            removeFromCart(index) {
-                let lesson = this.cart[index]
-                lesson.spaces++
-                this.cart.splice(index, 1)
-              }
+                removeFromCart(index) {
+                    let lesson = this.cart[index]
+                    lesson.spaces++
+                    this.cart.splice(index, 1)
+              },
+                checkout() {
+                    this.orderMessage = "Thank you " + this.name + ", your order has been submitted!"
+                    this.cart = []
+                    this.name = ""
+                    this.phone = ""
+                }
             }
         })
         app.mount("#app")
