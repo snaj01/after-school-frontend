@@ -18,6 +18,10 @@
         <!-- Lessons page -->
         <div v-if="showLessons">
             <p>
+                Search: <input v-model="searchText" v-on:input="searchLessons" placeholder="Search lessons">
+            </p> 
+            
+            <p>
                 Sort by:
                 <select v-model="sortAttribute">
                     <option value="topic">Subject</option>
@@ -87,7 +91,9 @@
                     phone: "",
                     orderMessage: "",
                     sortAttribute: "topic",
-                    sortOrder: "asc"
+                    sortOrder: "asc",
+                    searchText: "",
+                    searchIds: null
                 }
             },
 
@@ -111,6 +117,10 @@
                 },
                 sortedLessons() {
                     let lessonsCopy = this.lessons.slice()
+                    if (this.searchIds !== null) {
+                        lessonsCopy = lessonsCopy.filter(lesson => this.searchIds.includes(lesson._id))
+                    }
+                    
                     let attr = this.sortAttribute
 
                     lessonsCopy.sort((a, b) => {
@@ -171,6 +181,20 @@
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ space: lesson.space })
                     })
+                },
+                
+                searchLessons() {
+                    if (this.searchText === "") {
+                        this.searchIds = null
+                        return
+                    }
+                    fetch(this.serverUrl + "/search?q=" + encodeURIComponent(this.searchText))
+                        .then(response => response.json())
+                        .then(data => {
+                            if (Array.isArray(data)) {
+                                this.searchIds = data.map(lesson => lesson._id)
+                            }
+                        })
                 }
             }
         })
