@@ -154,6 +154,8 @@
                     })
                         .then(response => response.json())
                         .then(data => {
+                            const ids = this.cart.map(lesson => lesson._id)
+                            this.lessons.filter(lesson => ids.includes(lesson._id)).forEach(lesson => this.updateSpaces(lesson))
                             this.orderMessage = "Thank you " + this.name + ", your order has been submitted!"
                             this.cart = []
                             this.name = ""
@@ -162,6 +164,13 @@
                         .catch(error => {
                             this.orderMessage = "Sorry, something went wrong. Please try again."
                         })
+              },
+                updateSpaces(lesson) {
+                    return fetch(this.serverUrl + "/lessons/" + lesson._id, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ space: lesson.space })
+                    })
                 }
             }
         })
