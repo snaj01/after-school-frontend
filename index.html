@@ -140,10 +140,28 @@
                     this.cart.splice(index, 1)
               },
                 checkout() {
-                    this.orderMessage = "Thank you " + this.name + ", your order has been submitted!"
-                    this.cart = []
-                    this.name = ""
-                    this.phone = ""
+                    const order = {
+                        name: this.name,
+                        phone: this.phone,
+                        lessonIDs: this.cart.map(lesson => lesson._id),
+                        spaces: this.cart.length
+                    }
+
+                    fetch(this.serverUrl + "/orders", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(order)
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            this.orderMessage = "Thank you " + this.name + ", your order has been submitted!"
+                            this.cart = []
+                            this.name = ""
+                            this.phone = ""
+                        })
+                        .catch(error => {
+                            this.orderMessage = "Sorry, something went wrong. Please try again."
+                        })
                 }
             }
         })
