@@ -20,6 +20,16 @@
             <p>
                 Search: <input v-model="searchText" v-on:input="searchLessons" placeholder="Search lessons">
             </p> 
+
+            <p>
+                Teacher:
+                <select v-model="selectedTeacher">
+                    <option value="">All teachers</option>
+                    <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
+                        {{ teacher.firstName }} {{ teacher.lastName }}
+                    </option>
+                </select>
+            </p>
             
             <p>
                 Sort by:
@@ -93,7 +103,9 @@
                     sortAttribute: "topic",
                     sortOrder: "asc",
                     searchText: "",
-                    searchIds: null
+                    searchIds: null,
+                    teachers: [],
+                    selectedTeacher: ""
                 }
             },
 
@@ -102,6 +114,11 @@
                     .then(response => response.json())
                     .then(data => {
                         this.lessons = data
+                    })
+                fetch(this.serverUrl + "/teachers")
+                    .then(response => response.json())
+                    .then(data => {
+                        this.teachers = data
                     })
             },
             
@@ -120,7 +137,11 @@
                     if (this.searchIds !== null) {
                         lessonsCopy = lessonsCopy.filter(lesson => this.searchIds.includes(lesson._id))
                     }
-                    
+                    if (this.selectedTeacher !== "") {
+                        const teacher = this.teachers.find(t => t._id === this.selectedTeacher)
+                        lessonsCopy = lessonsCopy.filter(lesson => teacher.lessonIDs.includes(lesson._id))
+                    }
+
                     let attr = this.sortAttribute
 
                     lessonsCopy.sort((a, b) => {
