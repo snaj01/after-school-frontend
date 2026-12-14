@@ -55,6 +55,7 @@
             </p>
             <div v-for="lesson in sortedLessons" :key="lesson._id">
                 <h2><i :class="lesson.icon"></i> {{ lesson.topic }}</h2>
+                <img :src="serverUrl + '/images/' + lesson.topic.toLowerCase() + '.jpg'" :alt="lesson.topic" width="200">
                 <p>Location: {{ lesson.location }}</p>
                 <p>Price: £{{ lesson.price }}</p>
                 <p>Spaces: {{ lesson.space }}</p>
